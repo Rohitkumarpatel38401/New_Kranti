@@ -9,12 +9,79 @@ document.addEventListener('DOMContentLoaded', function () {
 
   mobileToggle?.addEventListener('click', function () {
     const isOpen = navLinks.classList.toggle('kc-mobile-open');
-    mobileToggle.textContent = isOpen ? '✕' : '☰';
     mobileToggle.setAttribute('aria-expanded', String(isOpen));
     if (isOpen && navbar) {
       navLinks.style.top = navbar.getBoundingClientRect().bottom + 'px';
     }
   });
+
+  // Count statistics up when they enter the viewport.
+  const counters = document.querySelectorAll('[data-count-up]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateCounter(counter) {
+    const originalValue = counter.textContent.trim();
+    const match = originalValue.match(/^([\d,]+(?:\.\d+)?)\s*(.*)$/);
+
+    if (!match) {
+      return;
+    }
+
+    const target = Number(match[1].replaceAll(',', ''));
+    const suffix = match[2];
+    const decimals = (match[1].split('.')[1] || '').length;
+    const hasGrouping = match[1].includes(',');
+
+    if (!Number.isFinite(target) || prefersReducedMotion) {
+      return;
+    }
+
+    const numberFormat = new Intl.NumberFormat(document.documentElement.lang || 'en', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    const duration = 1500;
+    let startTime = null;
+
+    counter.classList.add('is-counting');
+    counter.textContent = `0${suffix}`;
+
+    function frame(timestamp) {
+      startTime ??= timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const easedProgress = 1 - ((1 - progress) ** 3);
+      const value = target * easedProgress;
+      const displayValue = hasGrouping ? numberFormat.format(value) : value.toFixed(decimals);
+
+      counter.textContent = `${displayValue}${suffix}`;
+
+      if (progress < 1) {
+        window.requestAnimationFrame(frame);
+      } else {
+        counter.textContent = originalValue;
+        counter.classList.remove('is-counting');
+      }
+    }
+
+    window.requestAnimationFrame(frame);
+  }
+
+  if (counters.length) {
+    if ('IntersectionObserver' in window) {
+      const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.45 });
+
+      counters.forEach((counter) => counterObserver.observe(counter));
+    } else {
+      counters.forEach(animateCounter);
+    }
+  }
 
   // ── All dropdowns — querySelectorAll so all work ──
   const allDropdowns = document.querySelectorAll('.kc-explore-li');

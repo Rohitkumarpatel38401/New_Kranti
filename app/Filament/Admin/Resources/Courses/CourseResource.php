@@ -39,26 +39,32 @@ class CourseResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make('Course')->columns(2)->schema([
-                Select::make('course_category_id')->label('Category')->required()
-                    ->options(fn () => CourseCategory::query()->orderBy('sort_order')->get()
-                        ->mapWithKeys(fn (CourseCategory $c) => [$c->id => $c->localized('name')])),
-                TextInput::make('code')->required()->maxLength(20)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : strtoupper(trim($state))),
-                ...LocalizedFields::make('name', 'Name'),
-                TextInput::make('duration_value')->label('Duration')->required()->integer()->minValue(1),
-                Select::make('duration_unit')->options(DurationUnit::class)->required()->default(DurationUnit::Months),
-                TextInput::make('total_hours')->integer()->minValue(0),
-                TextInput::make('sort_order')->integer()->default(0),
-            ]),
-            Section::make('Fees')->columns(2)->schema([
-                TextInput::make('hq_registration_fee')->label('HQ registration fee (₹)')->required()->numeric()->minValue(0)
-                    ->helperText('Debited from the franchise wallet for each enrollment.'),
-                TextInput::make('suggested_fee')->label('Suggested course fee (₹)')->numeric()->minValue(0),
-            ]),
-            Section::make('Website')->columns(2)->schema([
+        return $schema->columns(['default' => 1, 'xl' => 12])->components([
+            Section::make('Course')
+                ->columnSpan(['default' => 1, 'xl' => 8])
+                ->columns(2)
+                ->schema([
+                    Select::make('course_category_id')->label('Category')->required()
+                        ->options(fn () => CourseCategory::query()->orderBy('sort_order')->get()
+                            ->mapWithKeys(fn (CourseCategory $c) => [$c->id => $c->localized('name')])),
+                    TextInput::make('code')->required()->maxLength(20)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : strtoupper(trim($state))),
+                    ...LocalizedFields::make('name', 'Name'),
+                    TextInput::make('duration_value')->label('Duration')->required()->integer()->minValue(1),
+                    Select::make('duration_unit')->options(DurationUnit::class)->required()->default(DurationUnit::Months),
+                    TextInput::make('total_hours')->integer()->minValue(0),
+                    TextInput::make('sort_order')->integer()->default(0),
+                ]),
+            Section::make('Fees')
+                ->columnSpan(['default' => 1, 'xl' => 4])
+                ->columns(1)
+                ->schema([
+                    TextInput::make('hq_registration_fee')->label('HQ registration fee (₹)')->required()->numeric()->minValue(0)
+                        ->helperText('Debited from the franchise wallet for each enrollment.'),
+                    TextInput::make('suggested_fee')->label('Suggested course fee (₹)')->numeric()->minValue(0),
+                ]),
+            Section::make('Website')->columnSpanFull()->columns(2)->schema([
                 ...LocalizedFields::make('short_description', 'Short description', textarea: true, required: false),
                 ...LocalizedFields::make('description', 'Description', textarea: true, required: false),
                 ...LocalizedFields::make('eligibility', 'Eligibility', required: false),

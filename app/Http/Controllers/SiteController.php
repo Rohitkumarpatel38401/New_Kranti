@@ -115,6 +115,7 @@ class SiteController extends Controller
         return view('site.pages.registration', [
             'courses' => $courses,
             'selected' => $courses->firstWhere('id', (int) $request->query('course'))?->id,
+            'notices' => Notice::query()->visible()->where('show_in_ticker', true)->limit(8)->get(),
         ]);
     }
 

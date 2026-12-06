@@ -3,7 +3,7 @@
 @section('title', __('site.placement.title'))
 
 @section('content')
-@include('site.partials.page-hero', ['title' => __('site.placement.title'), 'sub' => __('site.placement.sub')])
+@include('site.partials.page-hero', ['title' => __('site.placement.title'), 'sub' => __('site.placement.sub'), 'image' => asset('images/site/hero-placement.png')])
 
 <section class="ms-section ms-section--soft">
   <div class="kc-container">

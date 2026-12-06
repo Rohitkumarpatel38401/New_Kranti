@@ -3,7 +3,7 @@
 @section('title', __('site.franchise.apply_title'))
 
 @section('content')
-@include('site.partials.page-hero', ['title' => __('site.franchise.apply_title'), 'sub' => __('site.franchise.apply_sub')])
+@include('site.partials.page-hero', ['title' => __('site.franchise.apply_title'), 'sub' => __('site.franchise.apply_sub'), 'image' => asset('images/site/hero-franchise-apply.png')])
 
 <section class="ms-section ms-section--soft">
   <div class="kc-container kc-with-sidebar">

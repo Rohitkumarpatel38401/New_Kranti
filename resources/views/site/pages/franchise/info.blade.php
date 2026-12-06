@@ -3,15 +3,15 @@
 @section('title', __('site.franchise.info_title'))
 
 @section('content')
-@include('site.partials.page-hero', ['title' => __('site.franchise.info_title'), 'sub' => __('site.franchise.info_sub')])
+@include('site.partials.page-hero', ['title' => __('site.franchise.info_title'), 'sub' => __('site.franchise.info_sub'), 'image' => asset('images/site/hero-franchise-info.png')])
 
 <section class="ms-section ms-section--white">
   <div class="kc-container">
     @include('site.partials.section-head', ['title' => __('site.franchise.why_title')])
     <div class="ms-grid-4">
-      @foreach (__('site.franchise.why') as $point)
+      @foreach (__('site.franchise.why') as $pointIndex => $point)
         <div class="ms-card">
-          <div class="ms-card-icon">{{ $point['icon'] }}</div>
+          <div class="ms-card-icon">@include('site.partials.icon', ['name' => ['book-open', 'document', 'badge-check', 'wallet'][$pointIndex] ?? 'check'])</div>
           <div class="ms-card-title">{{ $point['title'] }}</div>
           <div class="ms-card-text">{{ $point['text'] }}</div>
         </div>

@@ -7,7 +7,7 @@
     @if (filled($coupon))
       <button type="button" class="kc-coupon-badge" data-copy="{{ $coupon }}" data-copied="{{ __('site.nav.copied') }}">{{ $coupon }}</button>
     @endif
-    <button type="button" class="kc-banner-close" aria-label="{{ __('site.nav.close') }}">✕</button>
+    <button type="button" class="kc-banner-close" aria-label="{{ __('site.nav.close') }}">@include('site.partials.icon', ['name' => 'close'])</button>
   </div>
 @endif
 
@@ -15,10 +15,8 @@
   <div class="kc-nav-inner">
 
     <a href="{{ route('site.home') }}" class="kc-nav-logo" aria-label="{{ $site->get('site.name') }}">
-      @include('site.partials.logo', ['gradId' => 'kcLogoGrad', 'from' => '#4f46e5', 'to' => '#7c3aed'])
-      <span class="kc-logo-text">
-        <span class="kc-logo-name">KRANTI</span><span class="kc-logo-sub"> COMPUTER</span>
-      </span>
+      <img class="kc-site-logo kc-site-logo--light" src="{{ asset('images/site/krnati_light.png') }}" alt="{{ $site->get('site.name') }}">
+      <img class="kc-site-logo kc-site-logo--dark" src="{{ asset('images/site/krnati_dark.png') }}" alt="{{ $site->get('site.name') }}">
     </a>
 
     <ul class="kc-nav-links" id="kcNavLinks">
@@ -90,6 +88,9 @@
       </div>
     </div>
 
-    <button type="button" class="kc-mobile-toggle" id="kcMobileToggle" aria-label="{{ __('site.nav.menu') }}" aria-expanded="false">☰</button>
+    <button type="button" class="kc-mobile-toggle" id="kcMobileToggle" aria-label="{{ __('site.nav.menu') }}" aria-expanded="false">
+      @include('site.partials.icon', ['name' => 'menu', 'class' => 'kc-mobile-toggle-menu'])
+      @include('site.partials.icon', ['name' => 'close', 'class' => 'kc-mobile-toggle-close'])
+    </button>
   </div>
 </nav>

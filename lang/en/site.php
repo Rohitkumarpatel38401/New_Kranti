@@ -210,6 +210,7 @@ return [
         'pincode' => 'PIN code',
         'send' => 'Send',
         'errors' => 'Please correct the highlighted fields.',
+        'more_errors' => 'And :count more fields need attention.',
         'honeypot' => 'Leave this field empty',
     ],
     'verify' => [

@@ -95,7 +95,7 @@ class InstituteResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Institute')->columns(3)->schema([
+            Section::make('Institute')->columnSpanFull()->columns(3)->schema([
                 TextEntry::make('code'),
                 TextEntry::make('name'),
                 TextEntry::make('status')->badge()->formatStateUsing(fn (InstituteStatus $state) => $state->label())

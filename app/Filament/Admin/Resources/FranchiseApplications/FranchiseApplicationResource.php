@@ -48,27 +48,43 @@ class FranchiseApplicationResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make('Application')->columns(3)->schema([
-                TextEntry::make('application_no'),
-                TextEntry::make('status')->badge(),
-                TextEntry::make('created_at')->label('Received')->dateTime(),
-                TextEntry::make('applicant_name'),
-                TextEntry::make('email'),
-                TextEntry::make('phone'),
-                TextEntry::make('proposed_center_name'),
-                TextEntry::make('computers_count')->placeholder('—'),
-                TextEntry::make('area_sqft')->label('Area (sq ft)')->placeholder('—'),
-                TextEntry::make('experience_years')->placeholder('—'),
-                TextEntry::make('address')->state(fn (FranchiseApplication $record) => $record->address(AddressType::Office)?->oneLine())
-                    ->placeholder('—')->columnSpan(2),
-                TextEntry::make('message')->placeholder('—')->columnSpanFull(),
-                TextEntry::make('reviewedBy.name')->label('Reviewed by')->placeholder('—'),
-                TextEntry::make('review_remarks')->placeholder('—'),
-                TextEntry::make('convertedInstitute.code')->label('Institute')->placeholder('—')
-                    ->url(fn (FranchiseApplication $record) => $record->converted_institute_id
-                        ? InstituteResource::getUrl('view', ['record' => $record->converted_institute_id]) : null),
-            ]),
+        return $schema->columns(['default' => 1, 'xl' => 12])->components([
+            Section::make('Applicant & Centre Details')
+                ->columnSpan(['default' => 1, 'xl' => 8])
+                ->columns(['default' => 1, 'sm' => 2])
+                ->schema([
+                    TextEntry::make('application_no')->badge()->color('primary')->icon(Heroicon::OutlinedHashtag),
+                    TextEntry::make('created_at')->label('Received')->dateTime()->icon(Heroicon::OutlinedCalendarDays)->iconColor('info'),
+                    TextEntry::make('applicant_name')->icon(Heroicon::OutlinedUserCircle)->iconColor('primary'),
+                    TextEntry::make('email')->icon(Heroicon::OutlinedEnvelope)->iconColor('info'),
+                    TextEntry::make('phone')->icon(Heroicon::OutlinedPhone)->iconColor('success'),
+                    TextEntry::make('proposed_center_name')->icon(Heroicon::OutlinedBuildingOffice2)->iconColor('warning'),
+                    TextEntry::make('computers_count')->placeholder('—')->icon(Heroicon::OutlinedComputerDesktop)->iconColor('info'),
+                    TextEntry::make('area_sqft')->label('Area (sq ft)')->placeholder('—')->icon(Heroicon::OutlinedMapPin)->iconColor('warning'),
+                    TextEntry::make('experience_years')->placeholder('—')->icon(Heroicon::OutlinedClock)->iconColor('primary'),
+                    TextEntry::make('address')->state(fn (FranchiseApplication $record) => $record->address(AddressType::Office)?->oneLine())
+                        ->placeholder('—')->columnSpanFull()->icon(Heroicon::OutlinedMap)->iconColor('info'),
+                    TextEntry::make('message')->placeholder('—')->columnSpanFull()
+                        ->icon(Heroicon::OutlinedChatBubbleLeftRight)->iconColor('primary'),
+                ]),
+            Section::make('Status & Review')
+                ->columnSpan(['default' => 1, 'xl' => 4])
+                ->columns(1)
+                ->schema([
+                    TextEntry::make('status')->badge()->color(fn (FranchiseApplicationStatus $state): string => match ($state) {
+                        FranchiseApplicationStatus::New => 'warning',
+                        FranchiseApplicationStatus::Contacted => 'info',
+                        FranchiseApplicationStatus::Approved => 'success',
+                        FranchiseApplicationStatus::Rejected => 'danger',
+                    }),
+                    TextEntry::make('reviewedBy.name')->label('Reviewed by')->placeholder('—')
+                        ->icon(Heroicon::OutlinedUserCircle)->iconColor('info'),
+                    TextEntry::make('review_remarks')->placeholder('—')->icon(Heroicon::OutlinedChatBubbleLeftRight)->iconColor('warning'),
+                    TextEntry::make('convertedInstitute.code')->label('Institute')->placeholder('—')->badge()->color('success')
+                        ->icon(Heroicon::OutlinedBuildingOffice2)
+                        ->url(fn (FranchiseApplication $record) => $record->converted_institute_id
+                            ? InstituteResource::getUrl('view', ['record' => $record->converted_institute_id]) : null),
+                ]),
         ]);
     }
 

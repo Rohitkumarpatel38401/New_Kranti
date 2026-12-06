@@ -3,7 +3,7 @@
 @section('title', __('site.verify.title'))
 
 @section('content')
-@include('site.partials.page-hero', ['title' => __('site.verify.title')])
+@include('site.partials.page-hero', ['title' => __('site.verify.title'), 'image' => asset('images/site/hero-verification-result.png')])
 
 <section class="ms-section ms-section--soft">
   <div class="kc-container kc-with-sidebar">

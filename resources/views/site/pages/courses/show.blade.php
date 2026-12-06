@@ -14,6 +14,7 @@
 
 {{-- ── Hero: badges, title, stats and calls to action ── --}}
 <section class="kc-course-hero">
+  <img class="kc-course-hero-image" src="{{ $course->thumbnailUrl() ?: asset('images/site/hero-course-detail.png') }}" alt="" aria-hidden="true" fetchpriority="high">
   <div class="kc-container">
     <div class="ms-breadcrumb">
       <a href="{{ route('site.home') }}">{{ __('site.nav.home') }}</a> /
@@ -23,25 +24,25 @@
       <div class="kc-course-badges">
         @if ($course->category)<span class="kc-pill">{{ $course->category->localized('name') }}</span>@endif
         <span class="kc-pill kc-pill--ghost">{{ $course->code }}</span>
-        @if ($course->is_featured)<span class="kc-pill kc-pill--hot">★ {{ __('site.home.courses_label') }}</span>@endif
+        @if ($course->is_featured)<span class="kc-pill kc-pill--hot">@include('site.partials.icon', ['name' => 'star']) {{ __('site.home.courses_label') }}</span>@endif
       </div>
       <h1 class="kc-course-title">{{ $course->localized('name') }}</h1>
       @if ($course->localized('short_description'))
         <p class="kc-course-lead">{{ $course->localized('short_description') }}</p>
       @endif
       <div class="kc-course-stats">
-        <div><span>⏱</span><strong>{{ $course->durationLabel() }}</strong><small>{{ __('site.course.stat_duration') }}</small></div>
-        <div><span>📚</span><strong>{{ $subjects->count() }}</strong><small>{{ __('site.course.stat_subjects') }}</small></div>
+        <div><span class="kc-course-stat-icon">@include('site.partials.icon', ['name' => 'clock'])</span><strong>{{ $course->durationLabel() }}</strong><small>{{ __('site.course.stat_duration') }}</small></div>
+        <div><span class="kc-course-stat-icon">@include('site.partials.icon', ['name' => 'book-open'])</span><strong>{{ $subjects->count() }}</strong><small>{{ __('site.course.stat_subjects') }}</small></div>
         @if ($course->total_hours)
-          <div><span>🕒</span><strong>{{ $course->total_hours }}</strong><small>{{ __('site.course.stat_hours') }}</small></div>
+          <div><span class="kc-course-stat-icon">@include('site.partials.icon', ['name' => 'hourglass'])</span><strong>{{ $course->total_hours }}</strong><small>{{ __('site.course.stat_hours') }}</small></div>
         @endif
-        <div><span>🌐</span><strong>{{ __('site.course.language') }}</strong><small>{{ __('site.course.stat_language') }}</small></div>
-        <div><span>📜</span><strong>{{ __('site.course.certificate_short') }}</strong><small>{{ __('site.course.stat_certificate') }}</small></div>
+        <div><span class="kc-course-stat-icon">@include('site.partials.icon', ['name' => 'globe'])</span><strong>{{ __('site.course.language') }}</strong><small>{{ __('site.course.stat_language') }}</small></div>
+        <div><span class="kc-course-stat-icon">@include('site.partials.icon', ['name' => 'certificate'])</span><strong>{{ __('site.course.certificate_short') }}</strong><small>{{ __('site.course.stat_certificate') }}</small></div>
       </div>
       <div class="kc-course-cta">
         <a href="{{ $applyUrl }}" class="kc-btn kc-btn-neon-red">{{ __('site.course.apply') }}</a>
         @if ($whatsapp)
-          <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="kc-side-btn kc-side-btn--wa" style="padding:0 18px;">🟢 {{ __('site.course.enquire') }}</a>
+          <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="kc-side-btn kc-side-btn--wa" style="padding:0 18px;">@include('site.partials.icon', ['name' => 'whatsapp']) {{ __('site.course.enquire') }}</a>
         @endif
       </div>
     </div>
@@ -102,12 +103,12 @@
       <div class="kc-two">
         @if ($course->localized('eligibility'))
           <div class="kc-block kc-block--card">
-            <h2 class="kc-block-title">🎯 {{ __('site.course.eligibility_title') }}</h2>
+            <h2 class="kc-block-title">@include('site.partials.icon', ['name' => 'target']) {{ __('site.course.eligibility_title') }}</h2>
             <p class="ms-prose" style="margin:0">{{ $course->localized('eligibility') }}</p>
           </div>
         @endif
         <div class="kc-block kc-block--card kc-cert-card">
-          <h2 class="kc-block-title">📜 {{ __('site.course.certificate_title') }}</h2>
+          <h2 class="kc-block-title">@include('site.partials.icon', ['name' => 'certificate']) {{ __('site.course.certificate_title') }}</h2>
           <p class="kc-block-sub" style="margin-bottom:14px">{{ __('site.course.certificate_text') }}</p>
           <a href="{{ route('site.students.verification') }}" class="kc-side-link">{{ __('site.course.certificate_cta') }} →</a>
         </div>
@@ -116,10 +117,16 @@
       @if ($faculty->isNotEmpty())
         <div class="kc-block">
           <h2 class="kc-block-title">{{ __('site.course.faculty_title') }}</h2>
-          <div class="ms-grid-3">
-            @foreach ($faculty as $member)
-              @include('site.partials.teacher-card')
-            @endforeach
+          <div class="ms-teacher-controls" aria-label="Teacher carousel controls">
+            <button class="kc-course-teacher-prev" type="button" aria-label="Previous teachers">@include('site.partials.icon', ['name' => 'chevron-left'])</button>
+            <button class="kc-course-teacher-next" type="button" aria-label="Next teachers">@include('site.partials.icon', ['name' => 'chevron-right'])</button>
+          </div>
+          <div class="swiper ms-teacher-swiper" id="kcCourseTeacherSwiper">
+            <div class="swiper-wrapper">
+              @foreach ($faculty as $member)
+                <div class="swiper-slide">@include('site.partials.teacher-card')</div>
+              @endforeach
+            </div>
           </div>
         </div>
       @endif
@@ -153,7 +160,7 @@
       </div>
 
       @if ($related->isNotEmpty())
-        <div class="kc-block">
+        <div class="kc-block kc-related-courses">
           <h2 class="kc-block-title">{{ __('site.course.related_title') }}</h2>
           <div class="ms-grid-3">
             @foreach ($related as $relatedCourse)
@@ -181,13 +188,13 @@
           </div>
           <p class="kc-side-sub">{{ __('site.course.fee_note') }}</p>
         @endif
-        <a href="{{ $applyUrl }}" class="kc-btn kc-btn-gradient" style="width:100%;justify-content:center;">{{ __('site.course.apply') }}</a>
+        <a href="{{ $applyUrl }}" class="kc-btn kc-btn-gradient kc-enrol-apply">{{ __('site.course.apply') }}</a>
         <div class="kc-side-actions" style="margin-top:10px;">
           @if ($phone)
-            <a class="kc-side-btn kc-side-btn--call" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">📞 {{ __('site.course.call') }}</a>
+            <a class="kc-side-btn kc-side-btn--call" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">@include('site.partials.icon', ['name' => 'phone']) {{ __('site.course.call') }}</a>
           @endif
           @if ($whatsapp)
-            <a class="kc-side-btn kc-side-btn--wa" href="{{ $whatsapp }}" target="_blank" rel="noopener">🟢 {{ __('site.sidebar.whatsapp') }}</a>
+            <a class="kc-side-btn kc-side-btn--wa" href="{{ $whatsapp }}" target="_blank" rel="noopener">@include('site.partials.icon', ['name' => 'whatsapp']) {{ __('site.sidebar.whatsapp') }}</a>
           @endif
         </div>
         <div class="kc-side-title" style="margin-top:8px;">{{ __('site.course.card_includes') }}</div>
@@ -200,4 +207,27 @@
     </aside>
   </div>
 </section>
+
+@if ($faculty->isNotEmpty())
+  @push('scripts')
+    <script>
+      if (window.Swiper) {
+        const courseTeacherSlides = document.querySelectorAll('#kcCourseTeacherSwiper .swiper-slide');
+        new Swiper('#kcCourseTeacherSwiper', {
+          slidesPerView: 1,
+          spaceBetween: 16,
+          speed: 600,
+          grabCursor: courseTeacherSlides.length > 1,
+          watchOverflow: true,
+          autoplay: courseTeacherSlides.length > 3 ? { delay: 3800, disableOnInteraction: false, pauseOnMouseEnter: true } : false,
+          navigation: { prevEl: '.kc-course-teacher-prev', nextEl: '.kc-course-teacher-next' },
+          breakpoints: {
+            640: { slidesPerView: 2, spaceBetween: 18 },
+            1100: { slidesPerView: 3, spaceBetween: 20 },
+          },
+        });
+      }
+    </script>
+  @endpush
+@endif
 @endsection
